@@ -1,0 +1,18 @@
+{
+  "name": "api-test-bot",
+  "version": "1.0.0",
+  "description": "API de prueba (Express + MongoDB) para los previews full-stack de Neo. Implementa el contrato REST que vue-test-bot mockea en src/__mock__.",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "mongodb": "^6.12.0"
+  }
+}
