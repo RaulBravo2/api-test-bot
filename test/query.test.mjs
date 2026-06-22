@@ -55,5 +55,9 @@ const ok = (cond, msg) => { assert.ok(cond, msg); passed++; };
   const { data, meta } = queryList(invoices, RESOURCES.invoices, {});
   ok(Array.isArray(data) && typeof meta.total === "number", "invoices: shape ok");
 }
+// Seed users: cada usuario tiene age numérico.
+{
+  ok(users.length > 0 && users.every((u) => typeof u.age === "number"), "users: age numérico en el seed");
+}
 
 console.log(`OK query.test: ${passed} asserts pasaron`);

@@ -50,6 +50,8 @@ const server = buildApp().listen(0);
 await new Promise((r) => server.once("listening", r));
 const base = `http://127.0.0.1:${server.address().port}`;
 const get = async (p) => { const r = await fetch(base + p); return { status: r.status, body: await r.json() }; };
+const post = async (p, data) => { const r = await fetch(base + p, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) }); return { status: r.status, body: await r.json() }; };
+const put = async (p, data) => { const r = await fetch(base + p, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(data) }); return { status: r.status, body: await r.json() }; };
 
 try {
   { const { body } = await get("/healthz"); ok(body.status === "ok", "healthz"); }
@@ -59,11 +61,13 @@ try {
     ok(Array.isArray(body.users) && body.users.length <= 10, "users: lista <=10");
     ok(body.meta && body.meta.total > 0, "users: meta.total > 0");
     ok(body.users[0]._id === undefined, "users: no se filtra _id");
+    ok(body.users.every((u) => typeof u.age === "number"), "users: lista incluye age numérico");
   }
   // GET by id.
   { const first = (await get("/api/users")).body.users[0];
     const { body } = await get("/api/users?id=" + first.id);
     ok(body && body.id === first.id && body._id === undefined, "users: by-id ok");
+    ok(body.age === first.age, "users: by-id incluye age igual al de la lista");
   }
   // by id inexistente → false (como el mock de orders/products).
   { const { body } = await get("/api/products?id=99999999"); ok(body === false, "products: by-id inexistente => false"); }
@@ -85,6 +89,19 @@ try {
   { const r = await fetch(base + "/api/users", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: "Test Neo", email: "t@n.co", status: "Verified" }) });
     const body = await r.json();
     ok(body.user && typeof body.user.id === "number" && body.user.createAt, "users: POST crea con id+createAt");
+  }
+  // POST users con age: la respuesta y el documento en Mongo lo incluyen igual.
+  { const { body } = await post("/api/users", { name: "Age Test", email: "age@n.co", status: "Verified", age: 22 });
+    ok(body.user && body.user.age === 22, "users: POST devuelve age enviado");
+    const { body: fetched } = await get("/api/users?id=" + body.user.id);
+    ok(fetched.age === 22, "users: POST persiste age en Mongo");
+  }
+  // PUT users cambiando age: la respuesta y el documento en Mongo quedan actualizados.
+  { const target = (await get("/api/users")).body.users[0];
+    const { body } = await put("/api/users", { ...target, age: 99 });
+    ok(body.user && body.user.age === 99, "users: PUT devuelve age actualizado");
+    const { body: fetched } = await get("/api/users?id=" + target.id);
+    ok(fetched.age === 99, "users: PUT persiste age actualizado en Mongo");
   }
 } finally {
   server.close();
