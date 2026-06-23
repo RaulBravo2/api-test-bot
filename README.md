@@ -6,13 +6,14 @@ efímera + datos sembrados y se pueda revisar como app real.
 
 ## Qué expone
 
-Bajo `/api/*`, cuatro recursos (`users`, `orders`, `products`, `invoices`) con la misma semántica
-que el mock del front (el front usa **query params**, no path params):
+Bajo `/api/*`, cinco recursos (`users`, `orders`, `products`, `invoices`, `contact`) con la misma
+semántica que el mock del front (el front usa **query params**, no path params):
 
 - `GET /api/<recurso>` — lista paginada (`limit=10`; filtros `page`, `search`, `status`; orders
   además `payment`). Respuesta: `{ <recurso>: [...], meta:{page,total,totalPages,firstIndex,lastIndex} }`.
 - `GET /api/<recurso>?id=<id>` — un item (objeto pelado) o `false` si no existe.
-- Escrituras: `users`/`products`/`invoices` → `POST`/`PUT`/`DELETE`; `orders` → `PATCH`. Respuesta `{ <singular>: {...} }`.
+- Escrituras: `users`/`products`/`invoices` → `POST`/`PUT`/`DELETE`; `orders` → `PATCH`; `contact` →
+  solo `POST` (sin `PUT`/`PATCH`/`DELETE`). Respuesta `{ <singular>: {...} }`.
 - Catálogos estáticos: `/api/users/status`, `/api/orders/statues|payment-methods|histories|analytics`,
   `/api/products/categories|colors|sizes`, `/api/reviews`.
 - `GET /healthz` — healthcheck.

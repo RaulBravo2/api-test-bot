@@ -86,6 +86,18 @@ try {
     const body = await r.json();
     ok(body.user && typeof body.user.id === "number" && body.user.createAt, "users: POST crea con id+createAt");
   }
+  // POST contact crea un mensaje con id+createdAt autogenerados.
+  { const r = await fetch(base + "/api/contact", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: "Jane Doe", email: "jane@example.com", subject: "Consulta", message: "Hola, tengo una duda" }) });
+    const body = await r.json();
+    ok(body.contact && typeof body.contact.id === "number" && body.contact.createdAt, "contact: POST crea con id+createdAt");
+  }
+  // GET contact lista los mensajes creados y por id devuelve el puntual.
+  { const { body } = await get("/api/contact");
+    ok(Array.isArray(body.contact) && body.contact.length > 0, "contact: lista");
+    const first = body.contact[0];
+    const byId = await get("/api/contact?id=" + first.id);
+    ok(byId.body && byId.body.id === first.id, "contact: by-id ok");
+  }
 } finally {
   server.close();
 }
