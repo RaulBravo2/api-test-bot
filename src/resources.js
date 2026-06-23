@@ -43,6 +43,16 @@ export const RESOURCES = {
       doc.customer = { id: u.id, name: u.name, image: u.image };
     },
   },
+  contact: {
+    idNumeric: true,
+    searchFields: ["name", "email", "subject"],
+    sortKey: "createdAt",
+    writable: { post: true },
+    onCreate: async (doc, col) => {
+      doc.id = doc.id ?? (await nextNumericId(col));
+      doc.createdAt = doc.createdAt || new Date().toISOString();
+    },
+  },
 };
 
 const LIMIT = 10;
