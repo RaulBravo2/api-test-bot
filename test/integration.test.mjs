@@ -80,6 +80,16 @@ try {
   // Los otros recursos listan.
   { const { body } = await get("/api/orders"); ok(Array.isArray(body.orders), "orders: lista"); }
   { const { body } = await get("/api/products"); ok(Array.isArray(body.products), "products: lista"); }
+  // products: shape completo de la respuesta de listado ({ products, meta } con sus 5 campos).
+  { const { body } = await get("/api/products");
+    ok(Array.isArray(body.products) && body.products.length <= 10, "products: lista <=10");
+    ok(body.products.every((p) => p._id === undefined), "products: no se filtra _id");
+    ok(body.meta && typeof body.meta.page === "number", "products: meta.page");
+    ok(typeof body.meta.total === "number", "products: meta.total");
+    ok(typeof body.meta.totalPages === "number", "products: meta.totalPages");
+    ok(typeof body.meta.firstIndex === "number", "products: meta.firstIndex");
+    ok(typeof body.meta.lastIndex === "number", "products: meta.lastIndex");
+  }
   { const { body } = await get("/api/invoices"); ok(Array.isArray(body.invoices), "invoices: lista"); }
   // POST users crea con id autoincremental.
   { const r = await fetch(base + "/api/users", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: "Test Neo", email: "t@n.co", status: "Verified" }) });

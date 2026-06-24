@@ -50,6 +50,48 @@ const ok = (cond, msg) => { assert.ok(cond, msg); passed++; };
     );
   }
 }
+// products: search matchea por title.
+{
+  const term = String(products[0].title).split(" ")[0].toLowerCase();
+  const { data } = queryList(products, RESOURCES.products, { search: term });
+  ok(data.length > 0, "products: search por title encuentra resultados");
+  ok(
+    data.every((p) =>
+      [p.title, p.category].some((v) => String(v).toLowerCase().includes(term))
+    ),
+    "products: search matchea title/category"
+  );
+}
+// products: search matchea por category.
+{
+  const cat = String(products[0].category).toLowerCase();
+  const { data } = queryList(products, RESOURCES.products, { search: cat });
+  ok(data.length > 0, "products: search por category encuentra resultados");
+  ok(
+    data.every((p) =>
+      [p.title, p.category].some((v) => String(v).toLowerCase().includes(cat))
+    ),
+    "products: search matchea title/category"
+  );
+}
+// products: search sin coincidencias devuelve lista vacía.
+{
+  const { data, meta } = queryList(products, RESOURCES.products, {
+    search: "zzz-no-existe-zzz",
+  });
+  ok(data.length === 0, "products: search sin match => lista vacía");
+  ok(meta.total === 0, "products: search sin match => meta.total 0");
+}
+// products: filtro status.
+{
+  const st = products[0].status;
+  const { data } = queryList(products, RESOURCES.products, { status: st });
+  ok(data.length > 0, "products: filtro status encuentra resultados");
+  ok(
+    data.every((p) => p.status.toLowerCase() === st.toLowerCase()),
+    "products: filtro status matchea"
+  );
+}
 // invoices: no rompe y devuelve shape esperado.
 {
   const { data, meta } = queryList(invoices, RESOURCES.invoices, {});
